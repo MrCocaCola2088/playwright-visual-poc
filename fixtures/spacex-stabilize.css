@@ -1,0 +1,20 @@
+/*
+ * Injected only while Playwright captures SpaceX screenshots (stylePath).
+ *
+ * The header is transparent and sits on autoplaying video. Masking the video
+ * would paint over the navigation, because the video box covers the viewport.
+ * Dropping the video out and pinning the page background keeps the nav and
+ * footer pixels stable. Countdowns are hidden here as well as masked.
+ */
+video {
+  opacity: 0 !important;
+}
+
+html,
+body {
+  background: #000 !important;
+}
+
+.countdown {
+  visibility: hidden !important;
+}

@@ -1,0 +1,70 @@
+{
+  "kind": "sample",
+  "verdict": "likely-regression",
+  "summary": "1 changed pixel overlaps key region `primary-nav`. Treat that as a real regression. 1 changed pixel overlaps dynamic region `launch-countdown`. That is likely noise. 1 changed pixel sits outside every declared region and needs a look.",
+  "pageId": "spacex-home",
+  "pageUrl": "https://www.spacex.com/",
+  "screenshot": "spacex-home-viewport.png",
+  "changedPixels": 3,
+  "tolerance": 24,
+  "imageSize": {
+    "width": 20,
+    "height": 10
+  },
+  "buckets": {
+    "key": {
+      "pixels": 1,
+      "regions": [
+        {
+          "id": "primary-nav",
+          "description": "Primary navigation bar (logo, section links, Upcoming Launches control)",
+          "pixels": 1
+        }
+      ]
+    },
+    "dynamic": {
+      "pixels": 1,
+      "regions": [
+        {
+          "id": "launch-countdown",
+          "description": "Launch countdown and date chips",
+          "reason": "The text is a clock or a launch window and changes without a layout change.",
+          "pixels": 1
+        }
+      ]
+    },
+    "undeclared": {
+      "pixels": 1
+    }
+  },
+  "regions": [
+    {
+      "id": "primary-nav",
+      "kind": "key",
+      "description": "Primary navigation bar (logo, section links, Upcoming Launches control)",
+      "mask": false,
+      "pixels": 1,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 20,
+        "height": 8
+      }
+    },
+    {
+      "id": "launch-countdown",
+      "kind": "dynamic",
+      "description": "Launch countdown and date chips",
+      "reason": "The text is a clock or a launch window and changes without a layout change.",
+      "mask": true,
+      "pixels": 1,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 6,
+        "height": 3
+      }
+    }
+  ],
+  "rule": "The smallest region that contains a changed pixel wins. On a tie, a masked dynamic region wins over a key region; an unmasked backdrop does not. A pixel in no region is undeclared."
+}
