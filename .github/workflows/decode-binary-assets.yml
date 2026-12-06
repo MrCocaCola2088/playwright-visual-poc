@@ -1,0 +1,35 @@
+name: decode-binary-assets
+
+# The HumanEvolution pipeline pushes files through a text-only GitHub API.
+# Binary assets (e.g. docs/one-pager.png) arrive base64-encoded as *.b64;
+# this job decodes them to the real binary file and removes the .b64.
+on:
+  push:
+    branches: [main]
+    paths: ['**/*.b64']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode *.b64 files
+        run: |
+          set -euo pipefail
+          shopt -s globstar nullglob
+          files=(**/*.b64)
+          [ ${#files[@]} -eq 0 ] && { echo "nothing to decode"; exit 0; }
+          for f in "${files[@]}"; do
+            base64 -d "$f" > "${f%.b64}"
+            git rm -q "$f"
+            git add "${f%.b64}"
+            echo "decoded $f -> ${f%.b64} ($(sha256sum "${f%.b64}" | cut -d' ' -f1))"
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: decode binary assets"
+          git push
