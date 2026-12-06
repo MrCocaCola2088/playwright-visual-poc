@@ -1,0 +1,42 @@
+name: sanity-check
+
+# Manual only. The TodoMVC pipeline does not run this, and it does not run on pull requests.
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: 'Page to check (https://...)'
+        required: true
+        type: string
+
+jobs:
+  sanity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run sanity suite
+        run: npx playwright test tests/sanity --project=sanity
+        env:
+          SANITY_URL: ${{ inputs.url }}
+
+      - name: Upload PDF report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: sanity-report
+          path: sanity-report/sanity-report.pdf
+          retention-days: 14
+          if-no-files-found: error

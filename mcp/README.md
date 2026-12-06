@@ -35,6 +35,22 @@ ARIA snapshot or landmark list.
    - `needs-review` — changed pixels fall outside every declared region. Add the region to the context, or treat it as a regression.
    A worked example is `docs/navigation-triage.sample.md`.
 
+## Sanity-check any URL
+
+After you have opened a site with the Playwright MCP tools, run the generic sanity suite against that same URL. Do not submit forms, start a trial, or create an account while exploring. The suite is read-only as well: it loads the page, scans it, and requests same-origin links with HTTP GET. It skips sign-up, login, checkout, and password URLs.
+
+1. `browser_navigate` to the URL, then `browser_snapshot` (or the accessibility snapshot) so you know the page actually rendered.
+2. Run one of:
+
+```bash
+SANITY_URL=https://example.com npx playwright test sanity
+npm run sanity -- --url=https://example.com
+```
+
+3. Read `sanity-report/sanity-report.pdf`. The same file is attached to the Playwright HTML report. Possible bugs are the failed checks with evidence. Recommendations are ordered with failures first.
+
+The suite is not part of `npm test`. A missing URL stops the run before the browser starts.
+
 ## Example MCP config (Claude Desktop / Cursor / any MCP client)
 
 ```json

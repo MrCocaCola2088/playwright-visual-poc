@@ -10,5 +10,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-    "include": ["playwright.config.ts", "tests/**/*.ts", "pages/**/*.ts", "fixtures/**/*.ts", "navigation/**/*.ts"]
+    "include": ["playwright.config.ts", "tests/**/*.ts", "pages/**/*.ts", "fixtures/**/*.ts", "navigation/**/*.ts", "sanity/**/*.ts"]
 }

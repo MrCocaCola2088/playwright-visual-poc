@@ -68,9 +68,13 @@ tests/masked-regions.spec.ts   mask + stylePath for dynamic content
 tests/aria-snapshot.spec.ts    semantic DOM/ARIA contracts
 tests/navigation-triage.spec.ts  triage buckets, plus a failing-screenshot attachment
 tests/live/spacex-home.spec.ts   SpaceX context (LIVE_SITE=1)
+tests/sanity/sanity.spec.ts  generic sanity check (SANITY_URL only)
+sanity/                   checks, scoring, and the PDF renderer
 docs/navigation-triage.sample.md  worked example of the triage report
-mcp/README.md             how a Playwright MCP agent uses the navigation context
+docs/reports/             sample sanity PDFs
+mcp/README.md             how a Playwright MCP agent uses this repo
 .github/workflows/ci.yml  TodoMVC job, plus a separate live-site job
+.github/workflows/sanity.yml  manual sanity run; uploads the PDF
 ```
 
 ## Adopt it in 3 steps
@@ -169,6 +173,52 @@ declared region and needs a look.
 ```
 
 See [`mcp/README.md`](mcp/README.md) for the agent workflow.
+
+## Sanity check (any website)
+
+The only required input is a URL. The suite does not know about a particular site, and it does not run as part of `npm test`, so the TodoMVC pipeline stays green. It does not click, submit forms, or create accounts. Sign-up, login, checkout, and password links are not requested.
+
+```bash
+SANITY_URL=https://example.com npx playwright test sanity
+npm run sanity -- --url=https://example.com
+npm run sanity -- --url=https://example.com --out=docs/reports/sanity-report-example.pdf
+```
+
+If the URL is missing or not http(s), the run stops immediately and prints the command above.
+
+The PDF is written to `sanity-report/sanity-report.pdf` (override with `--out` or `SANITY_REPORT_PATH`). The same file is attached to the Playwright HTML report. Open `sanity-report/report.html` if you want the same document in a browser.
+
+A sample report for the English Eurosign homepage is in [`docs/reports/sanity-report-eurosign.pdf`](docs/reports/sanity-report-eurosign.pdf). The first page is [`docs/reports/sanity-report-eurosign-page1.png`](docs/reports/sanity-report-eurosign-page1.png).
+
+### What is checked
+
+Each check is recorded as pass, warning, or failure, with evidence. One failure does not skip the rest. The PDF is written before the run is marked failed.
+
+| Check | Pass means |
+| --- | --- |
+| Page load | HTTP 2xx or 3xx. Warning over 4s, failure over 12s or on a bad status. |
+| HTTPS and mixed content | The page is HTTPS and no request used HTTP. |
+| Console and page errors | No uncaught exception and no console error (resource-load lines are left to the request check). |
+| Same-origin requests | Images, scripts, stylesheets, fonts, and media on the same host are not 4xx or 5xx. A missing favicon is a warning. |
+| Title and description | A document title and a meta description are present. |
+| Headings | Exactly one h1, and heading levels do not skip. |
+| Image alternative text | Every `img` has an `alt` attribute. Empty alt is allowed for decorative images. |
+| Same-origin links | Up to 50 unique same-origin links respond without 4xx or 5xx. |
+| Accessibility | `@axe-core/playwright` WCAG 2.0/2.1 A and AA. Critical or serious findings fail the check. Moderate and minor findings warn. |
+| Layout at two widths | No horizontal overflow at 1280×800 or 390×844. |
+| Screenshots | A full-page JPEG at each of those widths, embedded in the PDF. |
+
+The score counts a pass as 1, a warning as 0.5, and a failure as 0, out of 100.
+
+The PDF contains the URL and date, the score and counts, overall findings, possible bugs (failures with evidence), prioritized recommendations, and the screenshots.
+
+### Download it from CI
+
+GitHub Actions does not run this on push or on pull requests. Trigger **sanity-check** with **Run workflow** and paste a URL. The run uploads `sanity-report/sanity-report.pdf` as the `sanity-report` artifact, including when checks fail. Download it from the workflow run page.
+
+### Playwright MCP
+
+An agent with the Playwright MCP server can open the URL, read the accessibility snapshot, and then run this suite against the same URL. The steps are in [`mcp/README.md`](mcp/README.md). The server entry is the `playwright` block in that document.
 
 ## Network
 

@@ -1,4 +1,11 @@
 import { defineConfig, devices } from '@playwright/test';
+import { assertSanityUrl } from './sanity/cli';
+
+assertSanityUrl(process.argv, process.env);
+// Project list must follow the environment, not argv. The worker process does
+// not see the original "sanity" argument, and a project that exists only in
+// the parent process fails with "project not found".
+const runSanity = Boolean(process.env.SANITY_URL?.trim());
 
 /**
  * Visual regression config.
@@ -9,6 +16,8 @@ import { defineConfig, devices } from '@playwright/test';
  *   Override per assertion when a component needs a tighter/looser contract.
  * - The public-site suite under tests/live runs only when LIVE_SITE=1, so a
  *   third-party outage cannot fail the TodoMVC pipeline.
+ * - The generic sanity suite runs only when invoked with SANITY_URL, so it
+ *   stays out of the default TodoMVC run.
  */
 const liveSite = !!process.env.LIVE_SITE;
 
@@ -40,12 +49,12 @@ export default defineConfig({
   projects: [
     {
       name: 'desktop-chromium',
-      testIgnore: /\/live\//,
+      testIgnore: /\/(live|sanity)\//,
       use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
     },
     {
       name: 'mobile-chromium',
-      testIgnore: /\/live\//,
+      testIgnore: /\/(live|sanity)\//,
       use: { ...devices['Pixel 5'] },
     },
     ...(liveSite
@@ -54,6 +63,21 @@ export default defineConfig({
             name: 'live-chromium',
             testMatch: /\/live\/.*\.spec\.ts/,
             timeout: 120_000,
+            use: {
+              ...devices['Desktop Chrome'],
+              viewport: { width: 1280, height: 800 },
+              reducedMotion: 'reduce' as const,
+            },
+          },
+        ]
+      : []),
+    ...(runSanity
+      ? [
+          {
+            name: 'sanity',
+            testMatch: /\/sanity\/.*\.spec\.ts/,
+            timeout: 180_000,
+            retries: 0,
             use: {
               ...devices['Desktop Chrome'],
               viewport: { width: 1280, height: 800 },
