@@ -8,11 +8,13 @@
     "test:update": "playwright test --update-snapshots",
     "test:live": "LIVE_SITE=1 playwright test --project=live-chromium",
     "test:live:update": "LIVE_SITE=1 playwright test --project=live-chromium --update-snapshots",
+    "sanity": "node scripts/sanity.cjs",
     "report": "playwright show-report",
     "typecheck": "tsc --noEmit"
   },
   "license": "MIT",
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.2",
     "@types/node": "^22.20.7",
     "@types/pngjs": "^6.0.5",
