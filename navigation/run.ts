@@ -88,6 +88,7 @@ export async function expectKeyRegionScreenshots(
   page: Page,
   context: NavigationContext,
   testInfo: TestInfo,
+  options?: { suffix?: string },
 ): Promise<void> {
   const stylePath = resolveStylePath(context);
   for (const region of context.keyRegions) {
@@ -99,7 +100,7 @@ export async function expectKeyRegionScreenshots(
     const targetBox = roundBox(raw);
     const masks = await maskLocators(page, context, targetBox);
     const dynamicBoxes = (await collectRegionBoxes(page, context)).filter((box) => box.kind === 'dynamic');
-    const screenshot = `${context.id}-${region.id}.png`;
+    const screenshot = `${context.id}-${region.id}${options?.suffix ?? ''}.png`;
     try {
       await expect(target).toHaveScreenshot(screenshot, {
         ...(masks.length ? { mask: masks } : {}),

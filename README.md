@@ -20,6 +20,8 @@ Recommendations: raise that text to at least 4.5:1 contrast, change the footer h
 
 The report is [docs/reports/sanity-report-eurosign.pdf](docs/reports/sanity-report-eurosign.pdf). The first page is [docs/reports/sanity-report-eurosign-page1.png](docs/reports/sanity-report-eurosign-page1.png).
 
+The same English homepage now has a Navigation Context in `navigation/contexts/eurosign.ts`. Visual triage on that context calls a recolored “Check our offers” button a likely regression and a shifted logo marquee likely noise. That section is in the PDF; the triage page is [docs/reports/eurosign-navigation-triage.png](docs/reports/eurosign-navigation-triage.png).
+
 ## What this demonstrates
 
 Pixel **and** semantic UI change detection with plain `@playwright/test`, against the public
