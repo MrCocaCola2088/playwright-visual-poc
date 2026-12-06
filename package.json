@@ -6,6 +6,8 @@
   "scripts": {
     "test": "playwright test",
     "test:update": "playwright test --update-snapshots",
+    "test:live": "LIVE_SITE=1 playwright test --project=live-chromium",
+    "test:live:update": "LIVE_SITE=1 playwright test --project=live-chromium --update-snapshots",
     "report": "playwright show-report",
     "typecheck": "tsc --noEmit"
   },
@@ -13,6 +15,8 @@
   "devDependencies": {
     "@playwright/test": "^1.65.2",
     "@types/node": "^22.20.7",
+    "@types/pngjs": "^6.0.5",
+    "pngjs": "^7.0.0",
     "typescript": "^5.9.3"
   }
 }

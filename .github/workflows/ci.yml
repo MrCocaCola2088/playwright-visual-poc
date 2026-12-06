@@ -62,3 +62,77 @@ jobs:
           name: baselines
           path: tests/__screenshots__/
           retention-days: 30
+
+      - name: Upload navigation triage
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: navigation-triage
+          path: test-results/navigation-triage/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # SpaceX (or any live page) can change or go unreachable. This job is
+  # separate from `visual` so that does not fail the TodoMVC pipeline.
+  # Baselines are generated here, on Linux, when none are committed yet.
+  live-site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Generate live baselines (first run or manual request)
+        if: ${{ hashFiles('tests/__screenshots__/live-chromium/**/*.png') == '' || inputs.update_snapshots }}
+        run: npx playwright test --project=live-chromium --update-snapshots
+        env:
+          LIVE_SITE: '1'
+
+      - name: Run live-site navigation context tests
+        run: npx playwright test --project=live-chromium
+        env:
+          LIVE_SITE: '1'
+
+      - name: Upload live HTML report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-live
+          path: playwright-report/
+          retention-days: 14
+
+      - name: Upload live navigation triage
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: navigation-triage-live
+          path: test-results/navigation-triage/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Upload live diff artifacts
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-diffs-live
+          path: test-results/
+          retention-days: 14
+
+      - name: Upload live baselines
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: baselines-live
+          path: tests/__screenshots__/live-chromium/
+          retention-days: 30
+          if-no-files-found: ignore

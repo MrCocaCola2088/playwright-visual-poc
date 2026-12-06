@@ -16,12 +16,16 @@ practice app [demo.playwright.dev/todomvc](https://demo.playwright.dev/todomvc/)
 - `toMatchAriaSnapshot` contracts that catch changed roles, labels and states even when pixels still match
 - Desktop **and** mobile (Pixel 5) projects, each with its own baselines
 - An `@site Navigation Context` block at the top of every spec, written from a real Playwright MCP exploration
+- A typed Navigation Context per page (`navigation/contexts/`) that tests and agents load: URL, key regions, dynamic regions with a reason, and an ARIA snapshot or landmark list
+- Diff triage: when a context-driven screenshot fails, a JSON + markdown report says whether the changed pixels hit a dynamic region (likely noise), a key region (likely a real regression), or undeclared page (needs review)
+- The same contract against the public SpaceX homepage, gated behind `LIVE_SITE=1` so a live-site change cannot fail the TodoMVC pipeline
 
 ## Why it is useful
 
 - CSS and component-library upgrades break layouts without failing a single functional assertion.
 - Teams often adopt screenshot testing and then disable it because of flaky diffs from timestamps, carets, animations and OS font differences.
 - This POC shows the guard rails: deterministic seed data, masks, disabled animations, hidden caret, one baseline platform (Linux CI), and a semantic layer that does not depend on pixels at all.
+- A pixel diff only says that something moved. The Navigation Context is what makes the diff readable: the regions that are allowed to move (a countdown, a video, a campaign slide) are named, and so are the selectors that are the contract (navigation, footer, an ARIA snapshot). Triage then puts each changed pixel in one of those buckets.
 
 Verified while building it: recolouring the todo titles with one injected CSS rule changed 1,668 pixels
 (ratio 0.02) of the app region, so the 1% budget failed the test and Playwright wrote
@@ -35,6 +39,10 @@ npx playwright install chromium
 npx playwright test --update-snapshots   # first run: create baselines
 npx playwright test                      # compare against them
 npx playwright show-report
+
+# Public SpaceX homepage (separate from the TodoMVC run)
+npm run test:live:update
+npm run test:live
 ```
 
 Baselines are written to `tests/__screenshots__/<project>/<spec>/<name>.png` (no OS suffix).
@@ -44,17 +52,32 @@ them on Linux on the first run and uploads them as the `baselines` artifact. Com
 ## Project layout
 
 ```
-playwright.config.ts      projects (desktop + mobile), toHaveScreenshot defaults, snapshot path
+playwright.config.ts      projects (desktop + mobile + gated live), toHaveScreenshot defaults
+navigation/types.ts       Navigation Context shape (url, key regions, dynamic regions, ARIA)
+navigation/contexts/      one typed context per page (todomvc, spacex-home)
+navigation/run.ts         open, landmarks, ARIA, masked key-region screenshots
+navigation/triage.ts      classify a failed screenshot against those region boxes
+navigation/triage-reporter.ts  writes test-results/navigation-triage/summary.md
 pages/TodoPage.ts         Page Object built from the explored selectors
 fixtures/todo-fixtures.ts todoPage + seededTodoPage fixtures (deterministic data)
 fixtures/todos.json       seed data
-fixtures/screenshot.css   CSS injected only while capturing (stylePath)
+fixtures/screenshot.css   CSS injected only while capturing TodoMVC (stylePath)
+fixtures/spacex-stabilize.css  hides full-bleed video during SpaceX capture
 tests/visual-baseline.spec.ts  page, region and component baselines
 tests/masked-regions.spec.ts   mask + stylePath for dynamic content
 tests/aria-snapshot.spec.ts    semantic DOM/ARIA contracts
+tests/navigation-triage.spec.ts  triage buckets, plus a failing-screenshot attachment
+tests/live/spacex-home.spec.ts   SpaceX context (LIVE_SITE=1)
+docs/navigation-triage.sample.md  worked example of the triage report
 mcp/README.md             how a Playwright MCP agent uses the navigation context
-.github/workflows/ci.yml  install, (first-run) baselines, compare, upload report + diffs
+.github/workflows/ci.yml  TodoMVC job, plus a separate live-site job
 ```
+
+## Adopt it in 3 steps
+
+1. **Copy the `toHaveScreenshot` defaults** from `playwright.config.ts` (`maxDiffPixelRatio: 0.01`, `animations: 'disabled'`, `caret: 'hide'`, fixed viewport, `locale` / `timezoneId`).
+2. **Screenshot key regions, mask dynamic ones, and add an ARIA snapshot.** Declare them in a Navigation Context (see below) instead of scattering selectors through the spec. Mask timestamps, counters, carousels, videos, and consent banners, and write down why each one moves.
+3. **Generate baselines in Linux CI and commit them.** `.github/workflows/ci.yml` runs `--update-snapshots` on Ubuntu when `tests/__screenshots__` is empty. Download the `baselines` artifact and commit it. Intended UI changes re-run that job with the `update_snapshots` input.
 
 ## How to add visual regression to your existing repo
 
@@ -71,6 +94,64 @@ mcp/README.md             how a Playwright MCP agent uses the navigation context
    `update_snapshots` input and commit the new PNGs in the same PR.
 6. **Keep the context block.** Copy the `@site Navigation Context` pattern to your specs so agents
    (Playwright MCP, coding assistants) know the routes, selectors and dynamic regions.
+
+## Navigation Context
+
+Pixel comparison says *where* the page changed. It does not say whether that change matters. A Navigation Context is the missing list: the page URL, the stable regions whose selectors are the contract, the dynamic regions that are allowed to move (each with a reason), and the ARIA snapshot or landmark list that should hold even when pixels do not.
+
+The TodoMVC specs keep the original `@site Navigation Context` comment (the exploration note). The machine-readable copy is `navigation/contexts/todomvc.ts`. The SpaceX homepage is the one the tests execute: `navigation/contexts/spacex-home.ts` drives `toHaveScreenshot` (key regions, dynamic regions masked) and `toMatchAriaSnapshot`.
+
+SpaceX was chosen because headless Chromium got a real `200` page there. Tesla returned `403 Access Denied`. Neuralink also returned `200`; SpaceX is the one with stable chrome (header navigation and footer) sitting on autoplaying video, launch countdowns, and rotating campaign slides, which is the split this context is for. The live suite is a separate CI job (`LIVE_SITE=1`, project `live-chromium`). It is not part of `npm test`, so a homepage edit or an outage does not fail the TodoMVC pipeline. Until live baselines are committed, that job generates them on Linux and compares in the same run. Download `baselines-live` and commit `tests/__screenshots__/live-chromium/` to lock them.
+
+### Add a page
+
+1. Copy `navigation/contexts/spacex-home.ts`. Set `id`, `url`, and `navPath`.
+2. Add `keyRegions` with role or ARIA locators, and `dynamicRegions` that each include a `reason`. Use `mask: false` for a full-bleed backdrop that would otherwise paint over a key region; freeze that backdrop in a `stylePath` CSS file instead.
+3. Add an `ariaSnapshots` entry, a `landmarks` list, or both.
+4. Point a spec at it:
+
+```ts
+import { spacexHome } from '../navigation/contexts/spacex-home';
+import { openNavigationPage, expectLandmarks, expectAriaSnapshots, expectKeyRegionScreenshots } from '../navigation/run';
+
+test('home', async ({ page }, testInfo) => {
+  await openNavigationPage(page, spacexHome);
+  await expectLandmarks(page, spacexHome);
+  await expectAriaSnapshots(page, spacexHome);
+  await expectKeyRegionScreenshots(page, spacexHome, testInfo);
+});
+```
+
+5. Generate the screenshots on Linux (`npm run test:live:update` or the `live-site` CI job) and commit them when you want the contract locked.
+
+`openNavigationPage` uses a fixed viewport (set on the project), `reducedMotion: 'reduce'`, disabled animations, a bounded network-idle wait, and `document.fonts.ready`.
+
+### Diff triage
+
+On a failed key-region screenshot, `expectKeyRegionScreenshots` reads the actual and expected PNGs and the region boxes and attaches `navigation-triage.md` plus `navigation-triage.json` to the Playwright report. The reporter also writes `test-results/navigation-triage/summary.md`.
+
+A changed pixel is counted when any RGBA channel differs by more than 24. The smallest region that contains it wins. On a tie, a masked dynamic region wins over a key region; an unmasked backdrop (the hero video behind the header) does not. Anything in no region is undeclared.
+
+| Bucket | Read as |
+| --- | --- |
+| Key region | Likely a real regression |
+| Dynamic region | Likely noise (timestamp, counter, carousel, video, banner) |
+| Undeclared | Needs review — the context does not mention it |
+
+Worked example (synthetic pixels on the SpaceX region names; full files in [`docs/navigation-triage.sample.md`](docs/navigation-triage.sample.md) and [`docs/navigation-triage.sample.json`](docs/navigation-triage.sample.json)):
+
+```text
+Verdict: likely-regression. 1 changed pixel overlaps key region `primary-nav`.
+Treat that as a real regression. 1 changed pixel overlaps dynamic region
+`launch-countdown`. That is likely noise. 1 changed pixel sits outside every
+declared region and needs a look.
+```
+
+| Bucket | Pixels | Read as |
+| --- | ---: | --- |
+| Key region | 1 | Likely a real regression |
+| Dynamic region | 1 | Likely noise |
+| Undeclared | 1 | Needs review |
 
 ## Navigation & Element Context (MCP-ready)
 

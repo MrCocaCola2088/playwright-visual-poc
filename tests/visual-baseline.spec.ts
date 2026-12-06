@@ -1,5 +1,6 @@
 /**
  * @site Navigation Context
+ * Machine-readable form: navigation/contexts/todomvc.ts
  * -----------------------------------------------
  * Application: TodoMVC demo (React) – public Playwright practice site
  * Entry URLs:  https://demo.playwright.dev/todomvc/#/          (All)
