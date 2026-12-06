@@ -9,8 +9,9 @@ export async function writeSanityPdf(
   report: AuditReport,
   pdfPath: string,
   outputDir = path.dirname(pdfPath),
+  extraHtml = '',
 ): Promise<void> {
-  const html = renderReportHtml(report);
+  const html = renderReportHtml(report, extraHtml);
   fs.mkdirSync(outputDir, { recursive: true });
   fs.mkdirSync(path.dirname(pdfPath), { recursive: true });
   fs.writeFileSync(path.join(outputDir, 'report.html'), html);

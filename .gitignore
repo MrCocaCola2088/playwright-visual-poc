@@ -5,3 +5,4 @@ blob-report/
 playwright/.cache/
 sanity-report/
 .playwright-mcp/
+docs/reports/eurosign-triage/

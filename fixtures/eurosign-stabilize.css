@@ -1,0 +1,7 @@
+/* Injected only while Eurosign screenshots are captured.
+   The logo strip is a scrolling marquee. Pausing it keeps a masked capture
+   from also shifting layout around the strip. */
+.js-marquee,
+.js-marquee-wrapper {
+  animation: none !important;
+}

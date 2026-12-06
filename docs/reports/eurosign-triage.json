@@ -1,0 +1,526 @@
+{
+  "live": {
+    "kind": "sample",
+    "verdict": "likely-noise",
+    "summary": "71970 changed pixels overlap dynamic region `hero-demo`. That is likely noise.",
+    "pageId": "eurosign-home",
+    "pageUrl": "https://www.eurosign.com/en/",
+    "screenshot": "eurosign-live-second-visit.png",
+    "changedPixels": 71970,
+    "tolerance": 24,
+    "imageSize": {
+      "width": 1280,
+      "height": 800
+    },
+    "buckets": {
+      "key": {
+        "pixels": 0,
+        "regions": []
+      },
+      "dynamic": {
+        "pixels": 71970,
+        "regions": [
+          {
+            "id": "hero-demo",
+            "description": "Tablet in the hero that plays the product demo",
+            "reason": "A video inside the tablet advances on its own. A later visit shows a different frame, which is not a layout change.",
+            "pixels": 71970
+          }
+        ]
+      },
+      "undeclared": {
+        "pixels": 0
+      }
+    },
+    "regions": [
+      {
+        "id": "site-header",
+        "kind": "key",
+        "description": "Header bar: logo, primary links, Sign In, and Book a demo",
+        "mask": false,
+        "pixels": 0,
+        "box": {
+          "x": 0,
+          "y": 36,
+          "width": 1280,
+          "height": 113
+        }
+      },
+      {
+        "id": "hero-heading",
+        "kind": "key",
+        "description": "Hero headline",
+        "mask": false,
+        "pixels": 0,
+        "box": {
+          "x": 60,
+          "y": 278,
+          "width": 483,
+          "height": 148
+        }
+      },
+      {
+        "id": "offers-cta",
+        "kind": "key",
+        "description": "Hero call to action, Check our offers, which opens pricing",
+        "mask": false,
+        "pixels": 0,
+        "box": {
+          "x": 60,
+          "y": 596,
+          "width": 223,
+          "height": 64
+        }
+      },
+      {
+        "id": "footer",
+        "kind": "key",
+        "description": "Footer: logo, link columns, and legal line",
+        "mask": false,
+        "pixels": 0,
+        "box": {
+          "x": 10,
+          "y": 5854,
+          "width": 1260,
+          "height": 495
+        }
+      },
+      {
+        "id": "hero-demo",
+        "kind": "dynamic",
+        "description": "Tablet in the hero that plays the product demo",
+        "reason": "A video inside the tablet advances on its own. A later visit shows a different frame, which is not a layout change.",
+        "mask": true,
+        "pixels": 71970,
+        "box": {
+          "x": 617,
+          "y": 309,
+          "width": 464,
+          "height": 340
+        }
+      },
+      {
+        "id": "cookie-banner",
+        "kind": "dynamic",
+        "description": "Cookie notice fixed at the corner of the viewport",
+        "reason": "The consent notice appears until someone dismisses it, and its copy is not part of the page contract.",
+        "mask": true,
+        "pixels": 0,
+        "box": {
+          "x": 930,
+          "y": 684,
+          "width": 350,
+          "height": 116
+        }
+      },
+      {
+        "id": "logo-marquee[0]",
+        "kind": "dynamic",
+        "description": "Scrolling strip of customer logos",
+        "reason": "The logos are a marquee. Two copies of the strip move continuously, so a later capture shows different logos in the same slot.",
+        "mask": true,
+        "pixels": 0,
+        "box": {
+          "x": 30,
+          "y": 1048,
+          "width": 1220,
+          "height": 197
+        }
+      },
+      {
+        "id": "logo-marquee[1]",
+        "kind": "dynamic",
+        "description": "Scrolling strip of customer logos",
+        "reason": "The logos are a marquee. Two copies of the strip move continuously, so a later capture shows different logos in the same slot.",
+        "mask": true,
+        "pixels": 0,
+        "box": {
+          "x": 30,
+          "y": 1265,
+          "width": 1220,
+          "height": 197
+        }
+      },
+      {
+        "id": "language-selector",
+        "kind": "dynamic",
+        "description": "Language menu in the utility bar",
+        "reason": "The label follows the locale, and the menu lists every language the site publishes. That list changes without a layout regression.",
+        "mask": true,
+        "pixels": 0,
+        "box": {
+          "x": 1101,
+          "y": 12,
+          "width": 119,
+          "height": 12
+        }
+      },
+      {
+        "id": "accessibility-toolbar",
+        "kind": "dynamic",
+        "description": "Accessibility control (typography, spacing, contrast)",
+        "reason": "Opening it restyles the page (dyslexia font, line spacing, contrast). Those pixels are a visitor setting, not a release.",
+        "mask": true,
+        "pixels": 0,
+        "box": {
+          "x": 990,
+          "y": 10,
+          "width": 96,
+          "height": 15
+        }
+      }
+    ],
+    "rule": "The smallest region that contains a changed pixel wins. On a tie, a masked dynamic region wins over a key region; an unmasked backdrop does not. A pixel in no region is undeclared."
+  },
+  "simulatedRegression": {
+    "kind": "sample",
+    "verdict": "likely-regression",
+    "summary": "12740 changed pixels overlap key region `offers-cta`. Treat that as a real regression.",
+    "pageId": "eurosign-home",
+    "pageUrl": "https://www.eurosign.com/en/",
+    "screenshot": "eurosign-simulated-cta.png",
+    "changedPixels": 12740,
+    "tolerance": 24,
+    "imageSize": {
+      "width": 1280,
+      "height": 800
+    },
+    "buckets": {
+      "key": {
+        "pixels": 12740,
+        "regions": [
+          {
+            "id": "offers-cta",
+            "description": "Hero call to action, Check our offers, which opens pricing",
+            "pixels": 12740
+          }
+        ]
+      },
+      "dynamic": {
+        "pixels": 0,
+        "regions": []
+      },
+      "undeclared": {
+        "pixels": 0
+      }
+    },
+    "regions": [
+      {
+        "id": "site-header",
+        "kind": "key",
+        "description": "Header bar: logo, primary links, Sign In, and Book a demo",
+        "mask": false,
+        "pixels": 0,
+        "box": {
+          "x": 0,
+          "y": 36,
+          "width": 1280,
+          "height": 113
+        }
+      },
+      {
+        "id": "hero-heading",
+        "kind": "key",
+        "description": "Hero headline",
+        "mask": false,
+        "pixels": 0,
+        "box": {
+          "x": 60,
+          "y": 278,
+          "width": 483,
+          "height": 148
+        }
+      },
+      {
+        "id": "offers-cta",
+        "kind": "key",
+        "description": "Hero call to action, Check our offers, which opens pricing",
+        "mask": false,
+        "pixels": 12740,
+        "box": {
+          "x": 60,
+          "y": 596,
+          "width": 223,
+          "height": 64
+        }
+      },
+      {
+        "id": "footer",
+        "kind": "key",
+        "description": "Footer: logo, link columns, and legal line",
+        "mask": false,
+        "pixels": 0,
+        "box": {
+          "x": 10,
+          "y": 5854,
+          "width": 1260,
+          "height": 495
+        }
+      },
+      {
+        "id": "hero-demo",
+        "kind": "dynamic",
+        "description": "Tablet in the hero that plays the product demo",
+        "reason": "A video inside the tablet advances on its own. A later visit shows a different frame, which is not a layout change.",
+        "mask": true,
+        "pixels": 0,
+        "box": {
+          "x": 617,
+          "y": 309,
+          "width": 464,
+          "height": 340
+        }
+      },
+      {
+        "id": "cookie-banner",
+        "kind": "dynamic",
+        "description": "Cookie notice fixed at the corner of the viewport",
+        "reason": "The consent notice appears until someone dismisses it, and its copy is not part of the page contract.",
+        "mask": true,
+        "pixels": 0,
+        "box": {
+          "x": 930,
+          "y": 684,
+          "width": 350,
+          "height": 116
+        }
+      },
+      {
+        "id": "logo-marquee[0]",
+        "kind": "dynamic",
+        "description": "Scrolling strip of customer logos",
+        "reason": "The logos are a marquee. Two copies of the strip move continuously, so a later capture shows different logos in the same slot.",
+        "mask": true,
+        "pixels": 0,
+        "box": {
+          "x": 30,
+          "y": 1048,
+          "width": 1220,
+          "height": 197
+        }
+      },
+      {
+        "id": "logo-marquee[1]",
+        "kind": "dynamic",
+        "description": "Scrolling strip of customer logos",
+        "reason": "The logos are a marquee. Two copies of the strip move continuously, so a later capture shows different logos in the same slot.",
+        "mask": true,
+        "pixels": 0,
+        "box": {
+          "x": 30,
+          "y": 1265,
+          "width": 1220,
+          "height": 197
+        }
+      },
+      {
+        "id": "language-selector",
+        "kind": "dynamic",
+        "description": "Language menu in the utility bar",
+        "reason": "The label follows the locale, and the menu lists every language the site publishes. That list changes without a layout regression.",
+        "mask": true,
+        "pixels": 0,
+        "box": {
+          "x": 1101,
+          "y": 12,
+          "width": 119,
+          "height": 12
+        }
+      },
+      {
+        "id": "accessibility-toolbar",
+        "kind": "dynamic",
+        "description": "Accessibility control (typography, spacing, contrast)",
+        "reason": "Opening it restyles the page (dyslexia font, line spacing, contrast). Those pixels are a visitor setting, not a release.",
+        "mask": true,
+        "pixels": 0,
+        "box": {
+          "x": 990,
+          "y": 10,
+          "width": 96,
+          "height": 15
+        }
+      }
+    ],
+    "rule": "The smallest region that contains a changed pixel wins. On a tie, a masked dynamic region wins over a key region; an unmasked backdrop does not. A pixel in no region is undeclared."
+  },
+  "simulatedNoise": {
+    "kind": "sample",
+    "verdict": "likely-noise",
+    "summary": "70846 changed pixels overlap dynamic region `logo-marquee[1]`, `logo-marquee[0]`. That is likely noise.",
+    "pageId": "eurosign-home",
+    "pageUrl": "https://www.eurosign.com/en/",
+    "screenshot": "eurosign-simulated-marquee.png",
+    "changedPixels": 70846,
+    "tolerance": 24,
+    "imageSize": {
+      "width": 1280,
+      "height": 800
+    },
+    "buckets": {
+      "key": {
+        "pixels": 0,
+        "regions": []
+      },
+      "dynamic": {
+        "pixels": 70846,
+        "regions": [
+          {
+            "id": "logo-marquee[1]",
+            "description": "Scrolling strip of customer logos",
+            "reason": "The logos are a marquee. Two copies of the strip move continuously, so a later capture shows different logos in the same slot.",
+            "pixels": 41741
+          },
+          {
+            "id": "logo-marquee[0]",
+            "description": "Scrolling strip of customer logos",
+            "reason": "The logos are a marquee. Two copies of the strip move continuously, so a later capture shows different logos in the same slot.",
+            "pixels": 29105
+          }
+        ]
+      },
+      "undeclared": {
+        "pixels": 0
+      }
+    },
+    "regions": [
+      {
+        "id": "site-header",
+        "kind": "key",
+        "description": "Header bar: logo, primary links, Sign In, and Book a demo",
+        "mask": false,
+        "pixels": 0,
+        "box": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 113
+        }
+      },
+      {
+        "id": "hero-heading",
+        "kind": "key",
+        "description": "Hero headline",
+        "mask": false,
+        "pixels": 0,
+        "box": {
+          "x": 60,
+          "y": -468,
+          "width": 483,
+          "height": 148
+        }
+      },
+      {
+        "id": "offers-cta",
+        "kind": "key",
+        "description": "Hero call to action, Check our offers, which opens pricing",
+        "mask": false,
+        "pixels": 0,
+        "box": {
+          "x": 60,
+          "y": -150,
+          "width": 223,
+          "height": 64
+        }
+      },
+      {
+        "id": "footer",
+        "kind": "key",
+        "description": "Footer: logo, link columns, and legal line",
+        "mask": false,
+        "pixels": 0,
+        "box": {
+          "x": 10,
+          "y": 5108,
+          "width": 1260,
+          "height": 495
+        }
+      },
+      {
+        "id": "hero-demo",
+        "kind": "dynamic",
+        "description": "Tablet in the hero that plays the product demo",
+        "reason": "A video inside the tablet advances on its own. A later visit shows a different frame, which is not a layout change.",
+        "mask": true,
+        "pixels": 0,
+        "box": {
+          "x": 617,
+          "y": -437,
+          "width": 464,
+          "height": 340
+        }
+      },
+      {
+        "id": "cookie-banner",
+        "kind": "dynamic",
+        "description": "Cookie notice fixed at the corner of the viewport",
+        "reason": "The consent notice appears until someone dismisses it, and its copy is not part of the page contract.",
+        "mask": true,
+        "pixels": 0,
+        "box": {
+          "x": 930,
+          "y": 684,
+          "width": 350,
+          "height": 116
+        }
+      },
+      {
+        "id": "logo-marquee[0]",
+        "kind": "dynamic",
+        "description": "Scrolling strip of customer logos",
+        "reason": "The logos are a marquee. Two copies of the strip move continuously, so a later capture shows different logos in the same slot.",
+        "mask": true,
+        "pixels": 29105,
+        "box": {
+          "x": 30,
+          "y": 302,
+          "width": 1220,
+          "height": 197
+        }
+      },
+      {
+        "id": "logo-marquee[1]",
+        "kind": "dynamic",
+        "description": "Scrolling strip of customer logos",
+        "reason": "The logos are a marquee. Two copies of the strip move continuously, so a later capture shows different logos in the same slot.",
+        "mask": true,
+        "pixels": 41741,
+        "box": {
+          "x": 30,
+          "y": 519,
+          "width": 1220,
+          "height": 197
+        }
+      },
+      {
+        "id": "language-selector",
+        "kind": "dynamic",
+        "description": "Language menu in the utility bar",
+        "reason": "The label follows the locale, and the menu lists every language the site publishes. That list changes without a layout regression.",
+        "mask": true,
+        "pixels": 0,
+        "box": {
+          "x": 1101,
+          "y": -734,
+          "width": 119,
+          "height": 12
+        }
+      },
+      {
+        "id": "accessibility-toolbar",
+        "kind": "dynamic",
+        "description": "Accessibility control (typography, spacing, contrast)",
+        "reason": "Opening it restyles the page (dyslexia font, line spacing, contrast). Those pixels are a visitor setting, not a release.",
+        "mask": true,
+        "pixels": 0,
+        "box": {
+          "x": 990,
+          "y": -736,
+          "width": 96,
+          "height": 15
+        }
+      }
+    ],
+    "rule": "The smallest region that contains a changed pixel wins. On a tie, a masked dynamic region wins over a key region; an unmasked backdrop does not. A pixel in no region is undeclared."
+  }
+}

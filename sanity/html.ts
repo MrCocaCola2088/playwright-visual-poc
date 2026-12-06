@@ -10,7 +10,7 @@ export function escapeHtml(value: string): string {
     .replace(/"/g, '&quot;');
 }
 
-export function renderReportHtml(report: AuditReport): string {
+export function renderReportHtml(report: AuditReport, extraHtml = ''): string {
   const score = scoreChecks(report.checks);
   const label = scoreLabel(score);
   const passes = countStatus(report.checks, 'pass');
@@ -94,6 +94,7 @@ export function renderReportHtml(report: AuditReport): string {
   <h2 class="page-break">Screenshots</h2>
   ${report.screenshots.map(shot).join('') || '<p>No screenshot was captured.</p>'}
   <p class="note">Each figure is the full-page capture, shown from the top so it stays readable. Animations were disabled.</p>
+  ${extraHtml}
 </body>
 </html>`;
 }
