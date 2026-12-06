@@ -20,6 +20,7 @@ const runSanity = Boolean(process.env.SANITY_URL?.trim());
  *   stays out of the default TodoMVC run.
  */
 const liveSite = !!process.env.LIVE_SITE;
+const proxyServer = process.env.HTTPS_PROXY || process.env.HTTP_PROXY || process.env.https_proxy || process.env.http_proxy;
 
 export default defineConfig({
   testDir: './tests',
@@ -82,6 +83,7 @@ export default defineConfig({
               ...devices['Desktop Chrome'],
               viewport: { width: 1280, height: 800 },
               reducedMotion: 'reduce' as const,
+              ...(proxyServer ? { proxy: { server: proxyServer } } : {}),
             },
           },
         ]

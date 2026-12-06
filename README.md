@@ -5,6 +5,21 @@
 
 ![Playwright Visual Regression POC – one-pager](docs/one-pager.png)
 
+## What's new
+
+Shipped two updates:
+
+- [PR #1](https://github.com/MrCocaCola2088/playwright-visual-poc/pull/1), Navigation Context and diff triage: each page now has a typed context listing its key selectors and dynamic regions, plus an ARIA snapshot. When a screenshot fails, a triage report says whether the change hit a key region (likely a real regression), a dynamic region (likely noise), or something undeclared (needs review). It's demoed live on SpaceX's homepage, which has a stable header and footer around autoplay video and countdowns.
+- [PR #2](https://github.com/MrCocaCola2088/playwright-visual-poc/pull/2), a sanity suite for any URL: pass a URL and get a downloadable PDF with findings, possible bugs and recommendations. It covers load time, HTTPS, console errors, broken links and assets, SEO basics, headings, alt text, WCAG accessibility, and mobile and desktop layout.
+
+I ran it on eurosign.com and it scored 82/100. HTTPS, console, all 163 images' alt text, 50 internal links and responsive layout were clean.
+
+Findings: one low-contrast text block (serious under WCAG AA), footer headings that skip from h2 to h4, and load time that varied from 1.7s to 9.1s.
+
+Recommendations: raise that text to at least 4.5:1 contrast, change the footer headings to h3, profile caching and third-party scripts for the load-time spikes, and add an automated accessibility and sanity check to the release pipeline.
+
+The report is [docs/reports/sanity-report-eurosign.pdf](docs/reports/sanity-report-eurosign.pdf). The first page is [docs/reports/sanity-report-eurosign-page1.png](docs/reports/sanity-report-eurosign-page1.png).
+
 ## What this demonstrates
 
 Pixel **and** semantic UI change detection with plain `@playwright/test`, against the public
@@ -174,9 +189,144 @@ declared region and needs a look.
 
 See [`mcp/README.md`](mcp/README.md) for the agent workflow.
 
+## Run the sanity check on your own site
+
+Only scan a site you own or have permission to test. The check loads the page and requests ordinary links. It does not click buttons, submit forms, or create an account.
+
+These steps were run on a clean Linux clone. The same commands apply on macOS and Windows, with the shell differences called out below.
+
+### 1. Check the prerequisites
+
+You need two programs:
+
+1. **Node.js 20 or newer** (this repo's tests use Node 22 in CI). In a terminal, run `node -v`. If the command is missing or the number is below 20, install Node from [https://nodejs.org](https://nodejs.org) (the current LTS is fine).
+2. **Git.** Run `git --version`. If that fails, install Git from [https://git-scm.com](https://git-scm.com).
+
+Where to type the commands:
+
+- **Windows:** open PowerShell (Start menu, type `PowerShell`) or Command Prompt. The env-var syntax differs; both are below.
+- **macOS:** open Terminal (Applications → Utilities → Terminal).
+- **Linux:** open your usual terminal.
+
+### 2. Download the repo
+
+```bash
+git clone https://github.com/MrCocaCola2088/playwright-visual-poc.git
+cd playwright-visual-poc
+```
+
+### 3. Install the project
+
+```bash
+npm ci
+```
+
+`npm install` works too. `npm ci` installs the exact versions in `package-lock.json`, which is what CI uses.
+
+### 4. Install the browser
+
+Playwright brings its own Chromium. It is not the Chrome icon already on your computer.
+
+On **Linux** (this installs system libraries and may ask for your password):
+
+```bash
+npx playwright install --with-deps chromium
+```
+
+On **macOS** and **Windows**:
+
+```bash
+npx playwright install chromium
+```
+
+`--with-deps` is the Linux command. On a Mac or PC the shorter command is enough.
+
+### 5. Run it against your URL
+
+Replace the example with your site. This form works in PowerShell, Command Prompt, macOS Terminal, and Linux:
+
+```bash
+npm run sanity -- --url=https://your-site.com
+```
+
+The environment-variable form on **macOS and Linux**:
+
+```bash
+SANITY_URL=https://your-site.com npx playwright test sanity
+```
+
+**Windows PowerShell:**
+
+```powershell
+$env:SANITY_URL = "https://your-site.com"
+npx playwright test sanity
+```
+
+**Windows Command Prompt:**
+
+```bat
+set SANITY_URL=https://your-site.com
+npx playwright test sanity
+```
+
+A missing URL stops immediately and prints these examples. The URL has to start with `https://` or `http://`.
+
+If the site has real findings, the command ends with an error **after** it writes the PDF. That means the check finished. `https://example.com` does this: it has a title, and it has no meta description and no `h1`, so the command exits with an error and the PDF is still on disk.
+
+### 6. Open the PDF
+
+The file is `sanity-report/sanity-report.pdf` in the repo folder.
+
+- **Windows:** `start sanity-report\sanity-report.pdf`
+- **macOS:** `open sanity-report/sanity-report.pdf`
+- **Linux:** `xdg-open sanity-report/sanity-report.pdf`
+
+To write the PDF somewhere else:
+
+```bash
+npm run sanity -- --url=https://your-site.com --out=my-report.pdf
+```
+
+That path is the file to open. The default `sanity-report/sanity-report.pdf` is not also written when you pass `--out`.
+
+### 7. Open the HTML report
+
+```bash
+npx playwright show-report
+```
+
+This starts a small local website and prints an address (usually `http://localhost:9323`). Open that address if your browser does not open on its own. The sanity test has the PDF attached. Stop the site with Ctrl+C.
+
+### 8. Read pass, warning, and failure
+
+The first page of the PDF has a score out of 100 and one row per check.
+
+- **pass** — that check met the bar.
+- **warn** — worth a look. It counts as half a pass in the score. A slow-but-successful load (over 4 seconds, under 12) is a warning. A missing favicon is a warning.
+- **fail** — treat it as a bug. Evidence is under **Possible bugs**. **Recommendations** lists failures first (High), then warnings (Medium).
+
+One failure does not hide the others. The full list of checks is in [Sanity check](#sanity-check-any-website) below.
+
+### 9. Run it from GitHub Actions
+
+You do not need Node installed for this path. The workflow does not run on every push. You start it yourself.
+
+1. Fork [the repo](https://github.com/MrCocaCola2088/playwright-visual-poc) with the Fork button on GitHub.
+2. Open your fork, then the **Actions** tab. If GitHub asks you to enable Actions, enable them.
+3. In the left sidebar, choose **sanity-check**.
+4. Click **Run workflow**, paste the full URL (for example `https://your-site.com`), and run it.
+5. Open the run when it finishes. A red X means the page had failures, which is still a finished report. Download the **sanity-report** artifact. Unzip it. The PDF is `sanity-report.pdf`.
+
+### Troubleshooting
+
+- **`Executable doesn't exist` or the browser fails to launch.** Run the install command from step 4 again. On Linux, use the `--with-deps` form.
+- **The PDF says the page returned 403 or "Access Denied".** The site is blocking an automated browser. Tesla's homepage does this. The PDF is still written. Run it from a network the site allows, or ask the site owner to allow the check.
+- **The command sits for a long time, then the page-load check fails.** Navigation waits up to 30 seconds. A down site, a stuck network, or a proxy will hit that limit. The PDF is written if the browser started.
+- **You are on a corporate network.** Set the proxy before the command. On macOS/Linux: `export HTTPS_PROXY=http://proxy.example:8080`. In PowerShell: `$env:HTTPS_PROXY = "http://proxy.example:8080"`. In Command Prompt: `set HTTPS_PROXY=http://proxy.example:8080`. The sanity browser uses that value. If the error is a certificate warning, point Node at your company CA as well: `NODE_EXTRA_CA_CERTS` set to the PEM file your IT team gives you (the link checks use Node; the page itself uses Chromium, which trusts certificates installed on the computer).
+
 ## Sanity check (any website)
 
-The only required input is a URL. The suite does not know about a particular site, and it does not run as part of `npm test`, so the TodoMVC pipeline stays green. It does not click, submit forms, or create accounts. Sign-up, login, checkout, and password links are not requested.
+Step-by-step setup is in [Run the sanity check on your own site](#run-the-sanity-check-on-your-own-site). The only required input is a URL. The suite does not know about a particular site, and it does not run as part of `npm test`, so the TodoMVC pipeline stays green. It does not click, submit forms, or create accounts. Sign-up, login, checkout, and password links are not requested.
 
 ```bash
 SANITY_URL=https://example.com npx playwright test sanity
